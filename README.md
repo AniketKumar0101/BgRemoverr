@@ -1,3 +1,12 @@
+---
+title: BGClear Studio Pro
+emoji: ⚡
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+---
+
 # ⚡ BGClear Studio Pro — AI Background Removal & Passport Studio
 
 > **A full-stack AI image segmentation studio built for instant background removal, biometric Visa & Passport ID prep, e-commerce product cards, and multi-format Solo/Batch exports.**
