@@ -41,38 +41,51 @@ os.environ['REMBG_HOME'] = MODELS_DIR
 
 HAS_REMBG = True
 _rembg_sessions: Dict[str, Any] = {}
-SUPPORTED_MODELS = ("birefnet-general-lite", "isnet-anime", "silueta", "u2netp")
+SUPPORTED_MODELS = ("birefnet-general-lite", "isnet-anime", "isnet-general-use", "silueta", "u2net", "u2netp")
 
 
-def is_low_memory_env() -> bool:
-    """Detect constrained cloud containers (e.g. Railway Trial 512MB-1GB) to avoid ONNX OOM."""
+def get_container_mem_limit_mb() -> Optional[int]:
+    """Return Linux cgroup memory limit in MB if constrained, else None."""
+    for cg_path in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        if os.path.exists(cg_path):
+            try:
+                raw = open(cg_path, "r", encoding="utf-8").read().strip()
+                if raw != "max":
+                    val_mb = int(int(raw) / (1024 * 1024))
+                    if 64 <= val_mb < 32768:
+                        return val_mb
+            except Exception:
+                pass
+    return None
+
+
+def is_cloud_env() -> bool:
+    """True when running in Railway/Docker cloud deployment."""
     flag = os.environ.get("CLOUD_LOW_MEM", "").strip().lower()
     if flag in ("1", "true", "yes"):
         return True
     if flag in ("0", "false", "no"):
         return False
-    for cg_path in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
-        if os.path.exists(cg_path):
-            try:
-                raw = open(cg_path, "r", encoding="utf-8").read().strip()
-                if raw != "max" and int(raw) < 1_800_000_000:
-                    return True
-            except Exception:
-                pass
-    return False
+    limit_mb = get_container_mem_limit_mb()
+    return limit_mb is not None and limit_mb < 2200
+
+
+def is_low_memory_env() -> bool:
+    """Keep backward-compatible helper name for cloud memory tier checks."""
+    return is_cloud_env()
 
 
 def get_rembg_session(model_name: str = "birefnet-general-lite"):
     """
     Retrieve or lazily initialize an optimized ONNX session for the requested model.
-    On constrained cloud containers, uses memory-lean ORT options and single-session caching.
+    On cloud containers, uses memory-lean ORT options and single-session caching.
     """
     global _rembg_sessions
-    low_mem = is_low_memory_env()
+    cloud = is_cloud_env()
     key = model_name if model_name in SUPPORTED_MODELS else "birefnet-general-lite"
     if _rembg_sessions.get(key) is None:
         try:
-            if low_mem and _rembg_sessions:
+            if cloud and _rembg_sessions:
                 _rembg_sessions.clear()
                 gc.collect()
 
@@ -82,16 +95,16 @@ def get_rembg_session(model_name: str = "birefnet-general-lite"):
             import onnxruntime as ort
 
             sess_opts = ort.SessionOptions()
-            cpu_threads = min(2 if low_mem else 8, os.cpu_count() or 2)
+            cpu_threads = min(4 if cloud else 8, os.cpu_count() or 2)
             sess_opts.intra_op_num_threads = cpu_threads
             sess_opts.inter_op_num_threads = 1
             sess_opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
             sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-            sess_opts.enable_cpu_mem_arena = not low_mem
-            sess_opts.enable_mem_pattern = not low_mem
+            sess_opts.enable_cpu_mem_arena = not cloud
+            sess_opts.enable_mem_pattern = not cloud
 
             _rembg_sessions[key] = rembg.new_session(key, sess_opts=sess_opts)
-            print(f"✅ Initialized '{key}' session ({cpu_threads} CPU threads, low_mem={low_mem}) from {MODELS_DIR}")
+            print(f"✅ Initialized '{key}' session ({cpu_threads} CPU threads, cloud={cloud}) from {MODELS_DIR}")
         except Exception as e:
             print(f"Failed to initialize '{key}' session:", e)
             _rembg_sessions[key] = None
@@ -603,34 +616,54 @@ class ImageProcessor:
           5. Fast lossless PNG export via compress_level=1.
           6. Pure OpenCV GrabCut fallback if rembg is unavailable.
         """
-        low_mem = is_low_memory_env()
-        primary_model = "silueta" if low_mem else "birefnet-general-lite"
-        session = get_rembg_session(primary_model)
-        if session:
-            try:
-                pil_img = Image.open(io.BytesIO(image_bytes))
-                pil_img = ImageOps.exif_transpose(pil_img)
+        cloud = is_cloud_env()
+        cgroup_mb = get_container_mem_limit_mb() if cloud else None
+        strict_tiny_ram = cgroup_mb is not None and cgroup_mb < 850
 
-                # Cap resolution cleanly (1280px on cloud low-RAM containers, 1920px locally)
-                res_cap = 1280 if low_mem else 1920
-                w, h = pil_img.size
-                max_dim = max(w, h)
-                if max_dim > res_cap:
-                    scale = res_cap / max_dim
-                    pil_img = pil_img.resize((int(w * scale), int(h * scale)), Image.Resampling.BILINEAR)
+        try:
+            pil_img = Image.open(io.BytesIO(image_bytes))
+            pil_img = ImageOps.exif_transpose(pil_img)
 
-                rgb_img = pil_img.convert("RGB")
-                arr_rgb = np.asarray(rgb_img)
+            res_cap = 1280 if strict_tiny_ram else (1600 if cloud else 1920)
+            w, h = pil_img.size
+            max_dim = max(w, h)
+            if max_dim > res_cap:
+                scale = res_cap / max_dim
+                pil_img = pil_img.resize((int(w * scale), int(h * scale)), Image.Resampling.BILINEAR)
 
-                if not low_mem and ImageProcessor._is_illustration(arr_rgb):
+            rgb_img = pil_img.convert("RGB")
+            arr_rgb = np.asarray(rgb_img)
+            is_illus = ImageProcessor._is_illustration(arr_rgb)
+
+            if strict_tiny_ram:
+                session = get_rembg_session("silueta")
+                if not session:
+                    raise RuntimeError("No lightweight session available")
+                mask_arr = ImageProcessor._predict_border_aware_mask(session, rgb_img)
+                engine_label = "Silueta Fast Neural (512MB Tier)"
+            elif cloud:
+                # 1024x1024 DIS SOTA models (~914MB peak RAM, single active session to avoid OOM)
+                chosen = "isnet-anime" if is_illus else "isnet-general-use"
+                session = get_rembg_session(chosen)
+                if not session:
+                    raise RuntimeError(f"Failed to load {chosen}")
+                if is_illus:
+                    mask_arr = np.array(session.predict(rgb_img)[0])
+                    engine_label = "ISNet-Anime SOTA (Cloud)"
+                else:
+                    mask_arr = ImageProcessor._predict_border_aware_mask(session, rgb_img)
+                    engine_label = "ISNet-General SOTA (Cloud)"
+            else:
+                session = get_rembg_session("birefnet-general-lite")
+                if not session:
+                    raise RuntimeError("BiRefNet session unavailable")
+                if is_illus:
                     anime_sess = get_rembg_session("isnet-anime")
                     if anime_sess:
                         m_anime = np.array(anime_sess.predict(rgb_img)[0])
                         m_lite = ImageProcessor._predict_border_aware_mask(session, rgb_img)
                         mask_arr = m_anime.copy()
 
-                        # Punch out enclosed background gaps (e.g. wire cages/hair) where BiRefNet sees
-                        # background AND color tightly matches the uniform outer backdrop
                         bg_pixels = arr_rgb[mask_arr <= 15]
                         if len(bg_pixels) > max(100, int(arr_rgb.shape[0] * arr_rgb.shape[1] * 0.03)):
                             bg_med = np.median(bg_pixels, axis=0)
@@ -645,20 +678,18 @@ class ImageProcessor:
                         engine_label = "Ultra Precision (BiRefNet SOTA)"
                 else:
                     mask_arr = ImageProcessor._predict_border_aware_mask(session, rgb_img)
-                    engine_label = "Silueta Fast Neural (Cloud)" if low_mem else "Ultra Precision (BiRefNet SOTA)"
+                    engine_label = "Ultra Precision (BiRefNet SOTA)"
 
-                cutout_pil = rgb_img.convert("RGBA")
-                cutout_pil.putalpha(Image.fromarray(mask_arr, mode="L"))
-                refined_cutout = ImageProcessor.refine_cutout_alpha(cutout_pil)
+            cutout_pil = rgb_img.convert("RGBA")
+            cutout_pil.putalpha(Image.fromarray(mask_arr, mode="L"))
+            refined_cutout = ImageProcessor.refine_cutout_alpha(cutout_pil)
 
-                # High-speed lossless PNG output
-                out_io = io.BytesIO()
-                refined_cutout.save(out_io, format="PNG", compress_level=1)
-                return out_io.getvalue(), engine_label
-            except Exception as e:
-                print("rembg inference error with BiRefNet Ultra Precision, falling back to OpenCV:", e)
+            out_io = io.BytesIO()
+            refined_cutout.save(out_io, format="PNG", compress_level=1)
+            return out_io.getvalue(), engine_label
+        except Exception as e:
+            print("rembg inference error, falling back to OpenCV:", e)
 
-        # Offline OpenCV GrabCut / Adaptive Threshold Fallback
         return ImageProcessor.remove_background_opencv(image_bytes), "OpenCV GrabCut (Offline Engine)"
 
     @staticmethod
