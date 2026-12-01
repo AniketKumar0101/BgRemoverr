@@ -1,0 +1,7 @@
+.git/
+.models/
+__pycache__/
+*.pyc
+studio_telemetry.db*
+.env*
+*.log

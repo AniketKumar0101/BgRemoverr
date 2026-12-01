@@ -1698,14 +1698,19 @@ def commit_touchup_cutout():
 # ===================================================================================
 # 6. APPLICATION BOOTSTRAP
 # ===================================================================================
-if __name__ == '__main__':
+def initialize_app() -> None:
+    """Initialize SQLite schema and seed default sample bytes for both WSGI and CLI runs."""
     init_db()
-    # Initialize clean session state for default sample (BG-cleaned cutout becomes base state on load)
-    sample_data = generate_default_sample()
+    if active_session.get("source_bytes") is None:
+        active_session["source_bytes"] = generate_default_sample()
+        active_session["cutout_bytes"] = None
+        active_session["current_filename"] = "portrait.jpg"
+
+
+initialize_app()
+
+if __name__ == '__main__':
     history_manager.clear()
-    active_session["source_bytes"] = sample_data
-    active_session["cutout_bytes"] = None
-    active_session["current_filename"] = "portrait.jpg"
     session = get_rembg_session("birefnet-general-lite")
     anime_session = get_rembg_session("isnet-anime")
     for s_name, sess_obj in [("BiRefNet", session), ("ISNet-Anime", anime_session)]:
@@ -1717,14 +1722,17 @@ if __name__ == '__main__':
             except Exception as e:
                 print(f"Warmup notice ({s_name}):", e)
 
+    port = int(os.environ.get("PORT", 5000))
+    debug_mode = os.environ.get("FLASK_DEBUG", "true").lower() == "true"
+
     print("\n" + "=" * 75)
     print("⚡ BGClear Studio - Enterprise AI Image Processing Suite")
     print("=" * 75)
-    print("   → Running on: http://127.0.0.1:5000")
+    print(f"   → Running on: http://127.0.0.1:{port}")
     print("   → In-Memory Cache: Active (Capacity = 5)")
     print("   → Revision History: Active (Max 15 States)")
     print("   → Audit Persistence: Active (studio_telemetry.db)")
     print(f"   → Segmentation Engine: {'Dedicated BiRefNet Ultra Precision SOTA (Active)' if session else 'OpenCV GrabCut (Active)'}")
     print("=" * 75 + "\n")
 
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=port, debug=debug_mode)
