@@ -18,6 +18,7 @@ Architecture:
 """
 
 import os
+import gc
 import io
 import time
 import base64
@@ -40,32 +41,57 @@ os.environ['REMBG_HOME'] = MODELS_DIR
 
 HAS_REMBG = True
 _rembg_sessions: Dict[str, Any] = {}
+SUPPORTED_MODELS = ("birefnet-general-lite", "isnet-anime", "silueta", "u2netp")
+
+
+def is_low_memory_env() -> bool:
+    """Detect constrained cloud containers (e.g. Railway Trial 512MB-1GB) to avoid ONNX OOM."""
+    flag = os.environ.get("CLOUD_LOW_MEM", "").strip().lower()
+    if flag in ("1", "true", "yes"):
+        return True
+    if flag in ("0", "false", "no"):
+        return False
+    for cg_path in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        if os.path.exists(cg_path):
+            try:
+                raw = open(cg_path, "r", encoding="utf-8").read().strip()
+                if raw != "max" and int(raw) < 1_800_000_000:
+                    return True
+            except Exception:
+                pass
+    return False
+
 
 def get_rembg_session(model_name: str = "birefnet-general-lite"):
     """
-    Retrieve or lazily initialize an optimized ONNX session for the requested SOTA engine
-    ('birefnet-general-lite' for general photography, 'isnet-anime' for 2D/cel-shaded illustrations).
+    Retrieve or lazily initialize an optimized ONNX session for the requested model.
+    On constrained cloud containers, uses memory-lean ORT options and single-session caching.
     """
     global _rembg_sessions
-    key = model_name if model_name in ("birefnet-general-lite", "isnet-anime") else "birefnet-general-lite"
+    low_mem = is_low_memory_env()
+    key = model_name if model_name in SUPPORTED_MODELS else "birefnet-general-lite"
     if _rembg_sessions.get(key) is None:
         try:
+            if low_mem and _rembg_sessions:
+                _rembg_sessions.clear()
+                gc.collect()
+
             os.environ['U2NET_HOME'] = MODELS_DIR
             os.environ['REMBG_HOME'] = MODELS_DIR
             import rembg
             import onnxruntime as ort
 
             sess_opts = ort.SessionOptions()
-            cpu_threads = min(8, os.cpu_count() or 4)
+            cpu_threads = min(2 if low_mem else 8, os.cpu_count() or 2)
             sess_opts.intra_op_num_threads = cpu_threads
             sess_opts.inter_op_num_threads = 1
             sess_opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
             sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-            sess_opts.enable_cpu_mem_arena = True
-            sess_opts.enable_mem_pattern = True
+            sess_opts.enable_cpu_mem_arena = not low_mem
+            sess_opts.enable_mem_pattern = not low_mem
 
             _rembg_sessions[key] = rembg.new_session(key, sess_opts=sess_opts)
-            print(f"✅ Initialized Ultra Precision '{key}' session ({cpu_threads} CPU threads) from {MODELS_DIR}")
+            print(f"✅ Initialized '{key}' session ({cpu_threads} CPU threads, low_mem={low_mem}) from {MODELS_DIR}")
         except Exception as e:
             print(f"Failed to initialize '{key}' session:", e)
             _rembg_sessions[key] = None
@@ -577,23 +603,26 @@ class ImageProcessor:
           5. Fast lossless PNG export via compress_level=1.
           6. Pure OpenCV GrabCut fallback if rembg is unavailable.
         """
-        session = get_rembg_session()
+        low_mem = is_low_memory_env()
+        primary_model = "silueta" if low_mem else "birefnet-general-lite"
+        session = get_rembg_session(primary_model)
         if session:
             try:
                 pil_img = Image.open(io.BytesIO(image_bytes))
                 pil_img = ImageOps.exif_transpose(pil_img)
 
-                # Keep resolution crisp up to 1920px (full HD) with fast memory footprint
+                # Cap resolution cleanly (1280px on cloud low-RAM containers, 1920px locally)
+                res_cap = 1280 if low_mem else 1920
                 w, h = pil_img.size
                 max_dim = max(w, h)
-                if max_dim > 1920:
-                    scale = 1920 / max_dim
+                if max_dim > res_cap:
+                    scale = res_cap / max_dim
                     pil_img = pil_img.resize((int(w * scale), int(h * scale)), Image.Resampling.BILINEAR)
 
                 rgb_img = pil_img.convert("RGB")
                 arr_rgb = np.asarray(rgb_img)
 
-                if ImageProcessor._is_illustration(arr_rgb):
+                if not low_mem and ImageProcessor._is_illustration(arr_rgb):
                     anime_sess = get_rembg_session("isnet-anime")
                     if anime_sess:
                         m_anime = np.array(anime_sess.predict(rgb_img)[0])
@@ -616,7 +645,7 @@ class ImageProcessor:
                         engine_label = "Ultra Precision (BiRefNet SOTA)"
                 else:
                     mask_arr = ImageProcessor._predict_border_aware_mask(session, rgb_img)
-                    engine_label = "Ultra Precision (BiRefNet SOTA)"
+                    engine_label = "Silueta Fast Neural (Cloud)" if low_mem else "Ultra Precision (BiRefNet SOTA)"
 
                 cutout_pil = rgb_img.convert("RGBA")
                 cutout_pil.putalpha(Image.fromarray(mask_arr, mode="L"))
