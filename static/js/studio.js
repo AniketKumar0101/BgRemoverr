@@ -480,6 +480,8 @@
   async function executeOperation(operationName, extraParams = {}) {
     if (state.isProcessing) return;
 
+    const isSilentInit = Boolean(extraParams._silentInit);
+
     if ((operationName === 'STICKER' || operationName === 'SHADOW') && !state.baseCutoutB64) {
       showStudioNotice('Click "Remove Background" first before applying Edge & Shadow finishing.');
       return;
@@ -487,9 +489,11 @@
 
     state.isProcessing = true;
 
-    // Show loading indicator
-    DOM.loadingOverlay.classList.remove('opacity-0', 'pointer-events-none');
-    DOM.loadingText.textContent = `Processing ${formatOp(operationName)}...`;
+    // Show loading indicator unless syncing precomputed initial cutout
+    if (!isSilentInit) {
+      DOM.loadingOverlay.classList.remove('opacity-0', 'pointer-events-none');
+      DOM.loadingText.textContent = `Processing ${formatOp(operationName)}...`;
+    }
 
     const formData = new FormData();
     formData.append('operation', operationName);
@@ -530,7 +534,9 @@
 
     // Merge any extra params (e.g. use_sample, reset_history)
     Object.keys(extraParams).forEach((k) => {
-      formData.append(k, extraParams[k]);
+      if (!k.startsWith('_')) {
+        formData.append(k, extraParams[k]);
+      }
     });
 
     try {
@@ -2269,12 +2275,21 @@
   // ==========================================================================
   // 6. INITIAL STARTUP BOOTSTRAP
   // ==========================================================================
-  window.addEventListener('DOMContentLoaded', () => {
-    // Initialize split slider & stage original sample without auto-removing background
+  window.addEventListener('DOMContentLoaded', async () => {
+    // Initialize split slider & open directly with the background-removed sample portrait
     updateSplitSlider(50);
-    updateRightBadge('ORIGINAL');
+    updateRightBadge('REMOVE_BG');
     updateAssetProperties();
-    stageSourceImage('/api/sample', 'portrait.jpg', null);
+    state.currentImageFile = null;
+    state.pendingHistoryReset = true;
+    state.pendingPassportCrop = null;
+    updatePassportFramingUI(false);
+    DOM.currentFileLabel.textContent = 'portrait.jpg';
+    await executeOperation('REMOVE_BG', {
+      use_sample: 'true',
+      reset_history: 'true',
+      _silentInit: true,
+    });
   });
 
 })();

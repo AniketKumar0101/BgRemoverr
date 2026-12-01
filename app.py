@@ -1024,11 +1024,31 @@ def index():
     return render_template('index.html')
 
 
+_default_sample_cutouts: Dict[str, Tuple[bytes, str]] = {}
+
+
+def get_default_sample_cutout(model_name: str = "birefnet-general-lite") -> Tuple[bytes, str]:
+    """Return cached background-removed PNG bytes for the built-in sample portrait."""
+    if model_name in _default_sample_cutouts:
+        return _default_sample_cutouts[model_name]
+    sample_bytes = generate_default_sample()
+    cutout_bytes, engine_name = ImageProcessor.remove_background(sample_bytes, model_name=model_name)
+    _default_sample_cutouts[model_name] = (cutout_bytes, engine_name)
+    return cutout_bytes, engine_name
+
+
 @app.route('/api/sample')
 def get_sample_image():
     """Provide built-in sample portrait bytes on demand."""
     sample_bytes = generate_default_sample()
     return send_file(io.BytesIO(sample_bytes), mimetype='image/jpeg')
+
+
+@app.route('/api/sample/cutout')
+def get_sample_cutout_image():
+    """Provide background-removed PNG bytes for the built-in sample portrait."""
+    cutout_bytes, _ = get_default_sample_cutout("birefnet-general-lite")
+    return send_file(io.BytesIO(cutout_bytes), mimetype='image/png')
 
 
 @app.route('/api/process', methods=['POST'])
@@ -1137,6 +1157,16 @@ def process_image():
 
     # 1. LRU Cache Check (O(1))
     cached_result = lru_cache.get(cache_key)
+    if cached_result is None and operation == "REMOVE_BG" and model_name in _default_sample_cutouts:
+        if file_bytes == generate_default_sample():
+            sample_cutout, sample_eng = _default_sample_cutouts[model_name]
+            cached_result = sample_cutout
+            lru_cache.put(cache_key, sample_cutout, {
+                "operation": "REMOVE_BG",
+                "engine": sample_eng,
+                "timestamp": datetime.now().strftime("%H:%M:%S"),
+                "is_base": True,
+            })
     if cached_result:
         latency_ms = (time.time() - start_time) * 1000
         sql_log = log_operation_to_db(filename, f"{operation} ({model_name})", latency_ms, "HIT", len(cached_result) / 1024)
@@ -1708,14 +1738,27 @@ if __name__ == '__main__':
     active_session["current_filename"] = "portrait.jpg"
     session = get_rembg_session("birefnet-general-lite")
     anime_session = get_rembg_session("isnet-anime")
-    for s_name, sess_obj in [("BiRefNet", session), ("ISNet-Anime", anime_session)]:
-        if sess_obj:
-            try:
-                dummy = Image.new("RGB", (64, 64), (240, 240, 240))
-                sess_obj.predict(dummy)
-                print(f"🚀 Ultra Precision {s_name} Engine pre-warmed & primed")
-            except Exception as e:
-                print(f"Warmup notice ({s_name}):", e)
+    if session:
+        try:
+            sample_cutout, eng = get_default_sample_cutout("birefnet-general-lite")
+            init_key = hashlib.md5(sample_data + ("REMOVE_BG" + "birefnet-general-lite_16_22").encode('utf-8')).hexdigest()
+            lru_cache.put(init_key, sample_cutout, {
+                "operation": "REMOVE_BG",
+                "engine": eng,
+                "timestamp": datetime.now().strftime("%H:%M:%S"),
+                "is_base": True,
+            })
+            active_session["cutout_bytes"] = sample_cutout
+            print("🚀 Ultra Precision BiRefNet Engine pre-warmed & default sample cutout cached")
+        except Exception as e:
+            print("Warmup notice (BiRefNet):", e)
+    if anime_session:
+        try:
+            dummy = Image.new("RGB", (64, 64), (240, 240, 240))
+            anime_session.predict(dummy)
+            print("🚀 Ultra Precision ISNet-Anime Engine pre-warmed & primed")
+        except Exception as e:
+            print("Warmup notice (ISNet-Anime):", e)
 
     print("\n" + "=" * 75)
     print("⚡ BGClear Studio - Enterprise AI Image Processing Suite")
