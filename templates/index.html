@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BGClear Studio - Professional AI Vision Suite</title>
+
+  <!-- Vector Iconography: Material Symbols Outlined -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+  <!-- Tailwind CSS Engine -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['class', '[data-theme="dark"]'],
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
+            mono: ['"SF Mono"', 'SFMono-Regular', 'ui-monospace', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Apple Human Interface System Stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+
+<body class="min-h-screen flex flex-col antialiased overflow-x-hidden overflow-y-auto select-none" style="background-color: var(--bg-app); color: var(--text-primary);">
+
+  <!-- ======================================================================= -->
+  <!-- 1. APPLE PRO APPLICATION HEADER (56px / 7 * 8pt Grid)                   -->
+  <!-- ======================================================================= -->
+  <header class="glass-header h-14 px-4 lg:px-6 flex items-center justify-between shrink-0 z-40 sticky top-0 reveal-header" role="banner">
+    
+    <!-- Left: Brand & Document Meta -->
+    <div class="flex items-center gap-4">
+      <button id="btnBrandReset" type="button" class="flex items-center gap-2.5 text-left rounded-lg px-1.5 py-1 -ml-1.5 transition-all hover:opacity-80 active:scale-[0.98] cursor-pointer" title="Reset studio workspace to start fresh" aria-label="BGClear Studio Pro — Reset workspace">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0071e3] to-[#005bb5] flex items-center justify-center text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10" aria-hidden="true">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z" opacity="0.3"/>
+            <path d="M4 6h16v12H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M4 14l4-4 4 4 4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-[15px] tracking-tight" style="color: var(--text-primary);">BGClear</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase app-well text-blue-600 dark:text-blue-400">STUDIO PRO</span>
+        </div>
+      </button>
+
+      <div class="h-4 w-px bg-black/[0.08] dark:bg-white/[0.1] hidden sm:block" aria-hidden="true"></div>
+
+      <!-- Active File Meta -->
+      <div class="hidden sm:flex items-center gap-2 text-xs app-well px-2.5 py-1 rounded-md" role="status" aria-live="polite">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+        <span id="currentFileLabel" class="font-medium truncate max-w-[200px]" style="color: var(--text-secondary);">portrait.jpg (Original 720×520)</span>
+      </div>
+    </div>
+
+    <!-- Center: Stage Viewport & Canvas Controls -->
+    <div class="flex items-center gap-2">
+      <!-- Quick View Modes (Segmented Control) -->
+      <nav class="flex items-center app-well p-0.5 rounded-lg shadow-inner" role="tablist" aria-label="Viewport display mode">
+        <button id="btnViewCutout" role="tab" aria-selected="false" class="app-segmented-btn" title="Show Cutout Only (0%)" aria-label="Show cutout only">Cutout</button>
+        <button id="btnViewSplit" role="tab" aria-selected="true" class="app-segmented-btn active" title="Split Comparison View (50%)" aria-label="Split comparison view">Split</button>
+        <button id="btnViewOriginal" role="tab" aria-selected="false" class="app-segmented-btn" title="Show Original Source (100%)" aria-label="Show original source">Original</button>
+      </nav>
+
+      <!-- Backdrop Swatches & Popover Container -->
+      <div class="relative hidden md:flex items-center gap-1 app-well p-0.5 rounded-lg" role="group" aria-label="Backdrop canvas background">
+        <button class="btn-backdrop active" data-bg="transparent" title="Alpha Transparent Checkerboard" aria-label="Transparent backdrop">Alpha</button>
+        <button class="btn-backdrop" data-bg="white" title="Pure Studio White" aria-label="White backdrop">White</button>
+        <button class="btn-backdrop" data-bg="gray" title="18% Neutral Gray" aria-label="Neutral gray backdrop">Gray</button>
+        <button class="btn-backdrop" data-bg="dark" title="Obsidian Dark" aria-label="Dark backdrop">Dark</button>
+
+        <!-- Custom Backdrop Trigger Button -->
+        <button class="btn-backdrop flex items-center gap-1" data-bg="custom" id="btnTopCustomBackdrop" title="Custom Color, Gradient or Scenery" aria-label="Custom backdrop" aria-haspopup="dialog" aria-expanded="false">
+          <span>Custom</span>
+          <span class="material-symbols-outlined text-[13px] opacity-70 transition-transform duration-200" id="customBackdropArrow">expand_more</span>
+        </button>
+
+        <!-- Floating Glassmorphic Custom Backdrop Popover -->
+        <div id="customBackdropPopover" class="hidden absolute top-full right-0 mt-2.5 w-80 p-3.5 rounded-2xl shadow-2xl glass-popover z-50 transition-all duration-200 text-left select-none" role="dialog" aria-label="Custom backdrop picker">
+          
+          <div class="flex items-center justify-between pb-2 mb-2 border-b" style="border-color: var(--border-subtle);">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-blue-500">palette</span>
+              <span class="text-xs font-semibold" style="color: var(--text-primary);">Custom Backdrop</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="badgeActiveBackdrop" class="text-[9px] font-mono font-medium px-1.5 py-0.5 rounded app-well" style="color: var(--text-secondary);">Alpha</span>
+              <button id="btnCloseCustomBackdrop" type="button" class="w-6 h-6 rounded-md flex items-center justify-center text-xs opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10" aria-label="Close backdrop popover">
+                <span class="material-symbols-outlined text-[15px]">close</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode Tabs: Color | Gradient | Image -->
+          <div class="grid grid-cols-3 gap-1 p-0.5 app-well rounded-lg text-[10px] text-center font-medium mb-3" role="tablist" aria-label="Custom backdrop type">
+            <button class="backdrop-tab active px-1 py-1 rounded" data-tab="color" role="tab" aria-selected="true" id="tabBackdropColor">Color</button>
+            <button class="backdrop-tab px-1 py-1 rounded" data-tab="gradient" role="tab" aria-selected="false" id="tabBackdropGradient">Gradient</button>
+            <button class="backdrop-tab px-1 py-1 rounded" data-tab="image" role="tab" aria-selected="false" id="tabBackdropImage">Image</button>
+          </div>
+
+          <!-- Sub-panel: Solid Color -->
+          <div id="backdropColorPanel" class="space-y-2.5">
+            <div class="flex items-center gap-2">
+              <!-- Native HTML Color Picker with preview swatch -->
+              <label class="relative w-8 h-8 rounded-lg border cursor-pointer overflow-hidden shrink-0 shadow-sm" style="border-color: var(--border-subtle);" title="Click to open full color spectrum picker">
+                <input type="color" id="customColorPicker" value="#FFFFFF" class="absolute -inset-2 w-12 h-12 cursor-pointer opacity-0" aria-label="Choose any custom color" />
+                <span id="customColorSwatch" class="block w-full h-full bg-white"></span>
+              </label>
+              <input type="text" id="customColorHex" value="#FFFFFF" maxlength="7" class="flex-1 h-8 px-2.5 rounded-lg app-well font-mono text-xs uppercase" style="color: var(--text-primary); border: 1px solid var(--border-subtle);" placeholder="#FFFFFF" aria-label="Hex color value" />
+            </div>
+
+            <!-- Quick Preset Color Swatches -->
+            <div class="space-y-1">
+              <span class="text-[10px] font-medium" style="color: var(--text-secondary);">Curated Swatches</span>
+              <div class="grid grid-cols-7 gap-1 pt-0.5" role="group" aria-label="Quick preset colors">
+                <button class="color-preset-btn w-6 h-6 rounded-md border shadow-xs" data-color="#FFFFFF" style="background: #FFFFFF; border-color: rgba(0,0,0,0.15);" title="Studio White" aria-label="White color"></button>
+                <button class="color-preset-btn w-6 h-6 rounded-md border shadow-xs" data-color="#F5F0EB" style="background: #F5F0EB; border-color: rgba(0,0,0,0.1);" title="Warm Cream" aria-label="Cream color"></button>
+                <button class="color-preset-btn w-6 h-6 rounded-md border shadow-xs" data-color="#E5E5EA" style="background: #E5E5EA; border-color: rgba(0,0,0,0.1);" title="Neutral Gray" aria-label="Gray color"></button>
+                <button class="color-preset-btn w-6 h-6 rounded-md border shadow-xs" data-color="#0071E3" style="background: #0071E3; border-color: rgba(0,0,0,0.1);" title="Apple Blue" aria-label="Blue color"></button>
+                <button class="color-preset-btn w-6 h-6 rounded-md border shadow-xs" data-color="#D1F2D9" style="background: #D1F2D9; border-color: rgba(0,0,0,0.1);" title="Soft Mint" aria-label="Mint green color"></button>
+                <button class="color-preset-btn w-6 h-6 rounded-md border shadow-xs" data-color="#FF6B6B" style="background: #FF6B6B; border-color: rgba(0,0,0,0.1);" title="Coral Red" aria-label="Coral red color"></button>
+                <button class="color-preset-btn w-6 h-6 rounded-md border shadow-xs" data-color="#121316" style="background: #121316; border-color: rgba(0,0,0,0.2);" title="Obsidian Black" aria-label="Black color"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel: Gradients -->
+          <div id="backdropGradientPanel" class="space-y-2 hidden">
+            <span class="text-[10px] font-medium" style="color: var(--text-secondary);">Studio Gradients</span>
+            <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Preset aesthetic gradients">
+              <button class="gradient-preset-btn h-9 rounded-lg border shadow-xs" data-key="slate" data-gradient="linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);" title="Soft Slate" aria-label="Soft slate gradient"></button>
+              <button class="gradient-preset-btn h-9 rounded-lg border shadow-xs" data-key="sunset" data-gradient="linear-gradient(135deg, #f6d365 0%, #fda085 100%)" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);" title="Sunset Glow" aria-label="Sunset glow gradient"></button>
+              <button class="gradient-preset-btn h-9 rounded-lg border shadow-xs" data-key="lavender" data-gradient="linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)" style="background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);" title="Lavender Dream" aria-label="Lavender dream gradient"></button>
+              <button class="gradient-preset-btn h-9 rounded-lg border shadow-xs" data-key="midnight" data-gradient="linear-gradient(135deg, #09203f 0%, #537895 100%)" style="background: linear-gradient(135deg, #09203f 0%, #537895 100%);" title="Midnight Deep" aria-label="Midnight deep gradient"></button>
+            </div>
+          </div>
+
+          <!-- Sub-panel: Image Backdrops -->
+          <div id="backdropImagePanel" class="space-y-2.5 hidden">
+            <!-- Upload custom background file -->
+            <label for="customBgUploadInput" class="w-full h-8 px-3 rounded-lg btn-secondary text-xs cursor-pointer flex items-center justify-center gap-1.5 text-center" aria-label="Upload any custom background image from device">
+              <span class="material-symbols-outlined text-[15px] text-blue-500">add_photo_alternate</span>
+              <span id="customBgUploadLabel" class="truncate">Upload Any Image...</span>
+            </label>
+            <input type="file" id="customBgUploadInput" accept="image/*" class="hidden" aria-label="Custom background image file picker" />
+
+            <!-- Built-in Sceneries -->
+            <div class="space-y-1">
+              <span class="text-[10px] font-medium" style="color: var(--text-secondary);">Curated Sceneries</span>
+              <div class="grid grid-cols-3 gap-1.5" id="sceneryPresetButtons" role="group" aria-label="Curated studio scenery backdrops">
+                <button class="scenery-btn relative h-12 rounded-lg border overflow-hidden text-[9px] font-medium text-white flex items-end p-1 shadow-xs group" data-scenery="/static/backdrops/office.jpg" data-name="Office" title="Modern Office" aria-label="Modern office scenery">
+                  <span class="absolute inset-0 bg-cover bg-center brightness-75 group-hover:scale-105 transition-transform" style="background-image: url('/static/backdrops/office.jpg');"></span>
+                  <span class="relative z-10 drop-shadow">Office</span>
+                </button>
+                <button class="scenery-btn relative h-12 rounded-lg border overflow-hidden text-[9px] font-medium text-white flex items-end p-1 shadow-xs group" data-scenery="/static/backdrops/studio.jpg" data-name="Studio" title="Minimal Studio" aria-label="Minimal studio scenery">
+                  <span class="absolute inset-0 bg-cover bg-center brightness-75 group-hover:scale-105 transition-transform" style="background-image: url('/static/backdrops/studio.jpg');"></span>
+                  <span class="relative z-10 drop-shadow">Studio</span>
+                </button>
+                <button class="scenery-btn relative h-12 rounded-lg border overflow-hidden text-[9px] font-medium text-white flex items-end p-1 shadow-xs group" data-scenery="/static/backdrops/nature.jpg" data-name="Nature" title="Nature Bokeh" aria-label="Nature bokeh scenery">
+                  <span class="absolute inset-0 bg-cover bg-center brightness-75 group-hover:scale-105 transition-transform" style="background-image: url('/static/backdrops/nature.jpg');"></span>
+                  <span class="relative z-10 drop-shadow">Nature</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Background Blur (Depth of Field bokeh) Slider -->
+            <div class="space-y-1 pt-1 border-t" style="border-color: var(--border-subtle);">
+              <div class="flex items-center justify-between text-[11px]" style="color: var(--text-secondary);">
+                <span>Backdrop Blur (Bokeh)</span>
+                <span id="labelBgBlur" class="font-mono text-[10px]" style="color: var(--text-primary);">0px</span>
+              </div>
+              <input type="range" id="inputBgBlur" min="0" max="25" value="0" aria-label="Background blur depth of field" />
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Theme Switcher, Undo/Redo & Actions -->
+    <div class="flex items-center gap-2">
+      <!-- History Step Controls -->
+      <div class="flex items-center app-well rounded-lg p-0.5" role="toolbar" aria-label="History undo and redo">
+        <button id="btnUndo" class="w-7 h-7 rounded flex items-center justify-center transition-colors disabled:opacity-30 disabled:pointer-events-none hover:bg-black/5 dark:hover:bg-white/10" title="Undo (Ctrl+Z)" aria-label="Undo action (Ctrl+Z)">
+          <span class="material-symbols-outlined text-[17px]">undo</span>
+        </button>
+        <button id="btnRedo" class="w-7 h-7 rounded flex items-center justify-center transition-colors disabled:opacity-30 disabled:pointer-events-none hover:bg-black/5 dark:hover:bg-white/10" title="Redo (Ctrl+Y)" aria-label="Redo action (Ctrl+Y)">
+          <span class="material-symbols-outlined text-[17px]">redo</span>
+        </button>
+      </div>
+
+      <!-- Theme Switcher (Light / Dark Mode Toggle) -->
+      <button id="btnThemeToggle" class="w-8 h-8 rounded-lg app-well flex items-center justify-center transition-all hover:bg-black/5 dark:hover:bg-white/10" title="Toggle Light / Dark Mode" aria-label="Toggle Light and Dark Mode">
+        <span id="themeToggleIcon" class="material-symbols-outlined text-[17px]">dark_mode</span>
+      </button>
+
+      <!-- Primary Export Split Button + Format Menu -->
+      <div class="relative flex items-center" id="exportDropdownWrapper">
+        <button id="btnDownloadProcessed" class="h-8 pl-3.5 pr-2.5 rounded-l-lg btn-primary text-xs flex items-center gap-1.5 border-r border-white/20" aria-label="Download processed image">
+          <span class="material-symbols-outlined text-[16px]">download</span>
+          <span id="exportBtnLabel">Export PNG</span>
+        </button>
+        <button id="btnExportFormatMenu" type="button" class="h-8 px-1.5 rounded-r-lg btn-primary flex items-center justify-center" title="Choose export format" aria-label="Choose download format" aria-haspopup="menu" aria-expanded="false">
+          <span class="material-symbols-outlined text-[16px]">expand_more</span>
+        </button>
+
+        <div id="exportFormatPopover" class="hidden absolute top-full right-0 mt-2 w-60 p-1.5 rounded-xl glass-popover z-50 text-left select-none" role="menu" aria-label="Export file formats">
+          <button type="button" class="export-format-option w-full px-2.5 py-2 rounded-lg flex items-center justify-between text-left hover:bg-black/5 dark:hover:bg-white/10 transition-colors" data-format="PNG" role="menuitem">
+            <div>
+              <div class="text-xs font-semibold" style="color: var(--text-primary);">PNG</div>
+              <div class="text-[10px]" style="color: var(--text-secondary);">Lossless with transparency</div>
+            </div>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded app-well" style="color: var(--text-secondary);">.png</span>
+          </button>
+          <button type="button" class="export-format-option w-full px-2.5 py-2 rounded-lg flex items-center justify-between text-left hover:bg-black/5 dark:hover:bg-white/10 transition-colors" data-format="WEBP" role="menuitem">
+            <div>
+              <div class="text-xs font-semibold" style="color: var(--text-primary);">WebP</div>
+              <div class="text-[10px]" style="color: var(--text-secondary);">Smaller web file + alpha</div>
+            </div>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded app-well" style="color: var(--text-secondary);">.webp</span>
+          </button>
+          <button type="button" class="export-format-option w-full px-2.5 py-2 rounded-lg flex items-center justify-between text-left hover:bg-black/5 dark:hover:bg-white/10 transition-colors" data-format="JPG" role="menuitem">
+            <div>
+              <div class="text-xs font-semibold" style="color: var(--text-primary);">JPG</div>
+              <div class="text-[10px]" style="color: var(--text-secondary);">Ideal for Visa / portals</div>
+            </div>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded app-well" style="color: var(--text-secondary);">.jpg</span>
+          </button>
+          <button type="button" class="export-format-option w-full px-2.5 py-2 rounded-lg flex items-center justify-between text-left hover:bg-black/5 dark:hover:bg-white/10 transition-colors" data-format="PDF" role="menuitem">
+            <div>
+              <div class="text-xs font-semibold" style="color: var(--text-primary);">PDF Document</div>
+              <div class="text-[10px]" style="color: var(--text-secondary);">Passport print sheet or single page</div>
+            </div>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded app-well" style="color: var(--text-secondary);">.pdf</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- 2. MAIN APPLICATION WORKSPACE (8pt Grid Layout)                         -->
+  <!-- ======================================================================= -->
+  <div class="flex-1 flex flex-col lg:flex-row relative min-h-[calc(100vh-3.5rem)]">
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- LEFT SIDEBAR: TOOLS & ADJUSTMENTS (320px / 40 * 8pt Grid)           -->
+    <!-- ------------------------------------------------------------------- -->
+    <aside class="w-full lg:w-80 glass-sidebar border-b lg:border-b-0 lg:border-r flex flex-col shrink-0 p-4 space-y-4 z-30 lg:sticky lg:top-14 lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto reveal-sidebar-left" aria-label="Editing tools and presets">
+      
+      <!-- Section: Source Asset -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-tertiary);">Source Image</span>
+          <span class="text-[10px]" style="color: var(--text-tertiary);">Drop or Ctrl+V</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label for="imageUploadInput" class="h-9 px-3 rounded-lg btn-secondary text-xs cursor-pointer flex items-center justify-center gap-1.5 text-center" aria-label="Upload photo from disk">
+            <span class="material-symbols-outlined text-[16px] text-blue-500">add_photo_alternate</span>
+            <span>Upload</span>
+          </label>
+          <input type="file" id="imageUploadInput" accept="image/*" class="hidden" aria-label="Select image file" />
+
+          <button id="btnLoadSample" class="h-9 px-3 rounded-lg btn-secondary text-xs flex items-center justify-center gap-1.5" aria-label="Load demo sample photo">
+            <span class="material-symbols-outlined text-[16px] text-emerald-500">image</span>
+            <span>Sample</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section: Output Mode Selection & Run CTA -->
+      <div class="space-y-2.5 pt-3 border-t" style="border-color: var(--border-subtle);">
+        <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-tertiary);">Select Output Mode</span>
+        <div class="space-y-1.5" id="outputModeGroup" role="radiogroup" aria-label="Background removal output mode">
+          <!-- Option 1: Normal Background Removal -->
+          <label class="output-mode-option flex items-start gap-2.5 p-2.5 rounded-lg app-card cursor-pointer transition-all select-none ring-1 ring-blue-500/20" style="border-color: var(--accent-primary); background-color: var(--accent-tint);">
+            <input type="radio" name="output_mode" value="REMOVE_BG" checked class="mt-0.5 text-blue-600 focus:ring-0 focus:ring-offset-0" />
+            <div class="w-7 h-7 rounded-md flex items-center justify-center text-xs shrink-0" style="background-color: var(--accent-tint); color: var(--accent-primary);">
+              <span class="material-symbols-outlined text-[16px]">layers_clear</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-medium" style="color: var(--text-primary);">Normal BG Remove</div>
+              <div class="text-[10px] leading-tight mt-0.5" style="color: var(--text-secondary);">Transparent PNG cutout with clean alpha</div>
+            </div>
+          </label>
+
+          <!-- Option 2: Official Visa & Passport ID -->
+          <div class="output-mode-option rounded-lg app-card overflow-hidden transition-all select-none">
+            <label class="flex items-start gap-2.5 p-2.5 cursor-pointer">
+              <input type="radio" name="output_mode" value="PASSPORT" class="mt-0.5 text-blue-600 focus:ring-0 focus:ring-offset-0" />
+              <div class="w-7 h-7 rounded-md flex items-center justify-center text-xs shrink-0" style="background-color: var(--accent-tint); color: var(--accent-primary);">
+                <span class="material-symbols-outlined text-[16px]">badge</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-medium" style="color: var(--text-primary);">Official Visa & Passport ID</div>
+                <div class="text-[10px] leading-tight mt-0.5" style="color: var(--text-secondary);">Country sizes • Crop, backdrop & portal KB limit</div>
+              </div>
+            </label>
+            <div class="px-2.5 py-1.5 border-t space-y-1.5" style="border-color: var(--border-subtle); background-color: var(--bg-well);">
+              <div class="grid grid-cols-3 gap-1 text-[10px]" role="group" aria-label="Visa photo country preset">
+                <button type="button" class="visa-preset-btn py-1 px-1.5 rounded font-medium app-card text-center cursor-pointer ring-1 ring-blue-500 text-blue-600 dark:text-blue-400" data-visa-preset="US_2X2" title="US / India Visa (2×2 in • 600×600 px)">US/IN 2×2"</button>
+                <button type="button" class="visa-preset-btn py-1 px-1.5 rounded font-medium text-center cursor-pointer opacity-80 hover:opacity-100" style="color: var(--text-secondary);" data-visa-preset="UK_35X45" title="UK / Schengen Visa (35×45 mm • 413×531 px)">UK/EU 35×45</button>
+                <button type="button" class="visa-preset-btn py-1 px-1.5 rounded font-medium text-center cursor-pointer opacity-80 hover:opacity-100" style="color: var(--text-secondary);" data-visa-preset="CA_50X70" title="Canada Visa (50×70 mm • 591×827 px)">CA 50×70</button>
+              </div>
+            </div>
+            <div class="px-2.5 py-1.5 border-t flex items-center justify-between text-[10px]" style="border-color: var(--border-subtle); background-color: var(--bg-well);">
+              <span id="labelPassportFraming" style="color: var(--text-secondary);">Auto 2×2 framing</span>
+              <button id="btnAdjustPassportCrop" type="button" class="font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer" aria-label="Choose custom crop position">
+                <span class="material-symbols-outlined text-[13px]">crop</span>
+                <span>Adjust Crop</span>
+              </button>
+            </div>
+            <div class="px-2.5 py-1.5 border-t flex items-center justify-between gap-2 text-[10px]" style="border-color: var(--border-subtle); background-color: var(--bg-well);">
+              <span style="color: var(--text-secondary);">ID Bg</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="passport-bg-swatch w-4 h-4 rounded-full border bg-checkerboard ring-2 ring-blue-500 cursor-pointer" data-bg="TRANSPARENT" title="Transparent (No BG)" aria-label="Transparent Visa backdrop"></button>
+                <button type="button" class="passport-bg-swatch w-4 h-4 rounded-full border border-slate-400/60 bg-white cursor-pointer" data-bg="#FFFFFF" title="Pure White (#FFFFFF)" aria-label="Pure White Visa backdrop"></button>
+                <button type="button" class="passport-bg-swatch w-4 h-4 rounded-full border border-slate-400/60 cursor-pointer" style="background-color: #F4F6F8;" data-bg="#F4F6F8" title="Biometric Light Gray (#F4F6F8)" aria-label="Light Gray Visa backdrop"></button>
+                <button type="button" class="passport-bg-swatch w-4 h-4 rounded-full border border-slate-400/60 cursor-pointer" style="background-color: #2563EB;" data-bg="#2563EB" title="Official Blue (#2563EB)" aria-label="Official Blue Visa backdrop"></button>
+                <button type="button" class="passport-bg-swatch w-4 h-4 rounded-full border border-slate-400/60 cursor-pointer" style="background-color: #DCEEFB;" data-bg="#DCEEFB" title="Light Blue (#DCEEFB)" aria-label="Light Blue Visa backdrop"></button>
+                <button type="button" class="passport-bg-swatch w-4 h-4 rounded-full border border-slate-400/60 cursor-pointer" style="background-color: #C8102E;" data-bg="#C8102E" title="Official Red (#C8102E)" aria-label="Official Red Visa backdrop"></button>
+                <input id="passportCustomColor" type="color" value="#2563EB" class="w-4 h-4 p-0 border-0 rounded-full cursor-pointer bg-transparent" title="Custom ID Backdrop Color" aria-label="Custom Visa backdrop color" />
+              </div>
+            </div>
+            <label class="px-2.5 py-1.5 border-t flex items-center justify-between gap-2 text-[10px] cursor-pointer" style="border-color: var(--border-subtle); background-color: var(--bg-well); color: var(--text-secondary);">
+              <span>Compress JPG &lt; 240 KB</span>
+              <input id="chkPassportMaxKb" type="checkbox" class="rounded text-blue-600 focus:ring-0 focus:ring-offset-0 cursor-pointer" aria-label="Compress JPG exports under 240 KB for visa portals" />
+            </label>
+          </div>
+
+          <!-- Option 3: E-Commerce Product Card -->
+          <label class="output-mode-option flex items-start gap-2.5 p-2.5 rounded-lg app-card cursor-pointer transition-all select-none">
+            <input type="radio" name="output_mode" value="ECOMMERCE" class="mt-0.5 text-blue-600 focus:ring-0 focus:ring-offset-0" />
+            <div class="w-7 h-7 rounded-md flex items-center justify-center text-xs shrink-0" style="background-color: var(--accent-success-tint); color: var(--accent-success);">
+              <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-medium" style="color: var(--text-primary);">E-Commerce Product Card</div>
+              <div class="text-[10px] leading-tight mt-0.5" style="color: var(--text-secondary);">Pure #FFFFFF backdrop + contact ground shadow</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Primary Action Button -->
+        <button id="btnOpRemoveBg" class="w-full h-11 mt-2 btn-primary-hero text-xs flex items-center justify-center gap-2" aria-label="Execute AI background removal">
+          <span class="material-symbols-outlined text-[18px]">auto_fix_high</span>
+          <span id="btnOpRemoveBgLabel">Remove Background</span>
+        </button>
+
+        <!-- Manual Touch-Up Brush Trigger -->
+        <button id="btnOpenBrushModal" type="button" class="w-full h-8.5 py-1.5 px-3 rounded-lg btn-secondary text-xs flex items-center justify-center gap-1.5" aria-label="Touch up cutout edges manually with erase or restore brush">
+          <span class="material-symbols-outlined text-[15px] text-blue-500">brush</span>
+          <span>Touch-Up Brush</span>
+        </button>
+      </div>
+
+      <!-- Section: Batch Export -->
+      <div class="pt-3 border-t" style="border-color: var(--border-subtle);">
+        <label for="batchZipInput" class="w-full h-9 px-3 rounded-lg btn-secondary text-xs cursor-pointer flex items-center justify-center gap-2 text-center" aria-label="Batch remove background for up to 10 images and export ZIP">
+          <span class="material-symbols-outlined text-[16px] text-blue-500">collections</span>
+          <span>Batch Remove BG (Up to 10)</span>
+        </label>
+        <input type="file" id="batchZipInput" multiple accept="image/*" class="hidden" aria-label="Batch images file picker" />
+      </div>
+
+    </aside>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- CENTER PANEL: INTERACTIVE CANVAS VIEWPORT                           -->
+    <!-- ------------------------------------------------------------------- -->
+    <main class="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r relative min-h-[550px] lg:min-h-[calc(100vh-3.5rem)] overflow-y-auto reveal-viewport studio-stage-surface" style="background-color: var(--bg-viewport); border-color: var(--border-subtle);" role="region" aria-label="Interactive canvas viewport">
+
+      <!-- Main Stage Viewport Canvas -->
+      <div class="flex-1 relative overflow-hidden flex items-center justify-center p-5 lg:p-8 min-h-[460px]" id="stageViewport">
+        
+        <!-- Interactive Split Curtain Stage Container -->
+        <div id="splitStageWrapper" class="relative rounded-2xl overflow-hidden select-none flex items-center justify-center max-w-[840px] max-h-[560px]">
+          
+          <!-- Background Checkerboard Layer -->
+          <div id="stageBackdropLayer" class="absolute inset-0 bg-checkerboard pointer-events-none transition-all z-0" aria-hidden="true"></div>
+
+          <!-- Processed After Stage Layer -->
+          <div id="afterStageLayer" class="relative z-10 flex items-center justify-center pointer-events-none">
+            <img id="imgAfter" src="/api/sample" alt="Segmented Cutout Result" class="block max-w-full max-h-[560px] w-auto h-auto object-contain pointer-events-none" />
+          </div>
+
+          <!-- Original Before Stage Layer -->
+          <div id="beforeStageLayer" class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none" style="background-color: var(--bg-viewport);">
+            <img id="imgBefore" src="/api/sample" alt="Original Source Asset" class="block max-w-full max-h-full w-auto h-auto object-contain pointer-events-none" />
+          </div>
+
+          <!-- Apple-Style Hairline Split Slider Divider -->
+          <div id="sliderDivider"
+               class="absolute top-0 bottom-0 z-30 w-0.5 bg-white flex items-center justify-center"
+               style="left: 50%;"
+               role="slider"
+               tabindex="0"
+               aria-label="Image comparison slider"
+               aria-valuenow="50"
+               aria-valuemin="0"
+               aria-valuemax="100">
+            <div id="sliderKnob" class="w-7 h-7 rounded-full flex items-center justify-center shadow-lg" aria-hidden="true">
+              <span class="material-symbols-outlined text-[16px]">drag_indicator</span>
+            </div>
+          </div>
+
+          <!-- Frosted Glass Badges -->
+          <div class="absolute top-3.5 left-3.5 z-40 px-3 py-1 rounded-full glass-badge font-sans text-[11px] font-medium pointer-events-none" aria-hidden="true">
+            Original Source
+          </div>
+          <div id="stageRightBadge" class="absolute top-3.5 right-3.5 z-40 px-3 py-1 rounded-full glass-badge font-sans text-[11px] font-medium pointer-events-none" aria-hidden="true">
+            Segmented Cutout
+          </div>
+
+          <!-- High-Priority Processing Overlay -->
+          <div id="loadingOverlay" class="absolute inset-0 bg-black/40 backdrop-blur-md z-50 flex flex-col items-center justify-center gap-3 opacity-0 pointer-events-none transition-opacity duration-200" role="status" aria-live="assertive">
+            <div class="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" aria-hidden="true"></div>
+            <div class="text-xs text-white font-medium drop-shadow" id="loadingText">Processing segmentation...</div>
+          </div>
+
+        </div>
+
+        <!-- Non-intrusive Studio Notice Toast -->
+        <div id="studioToast" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 absolute bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-badge text-xs font-medium flex items-center gap-2 shadow-lg whitespace-nowrap" role="status" aria-live="polite">
+          <span class="material-symbols-outlined text-[15px] text-blue-500">info</span>
+          <span id="studioToastText">Click "Remove Background" first.</span>
+        </div>
+
+        <!-- Subtle Canvas Hint -->
+        <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-10 text-[11px] opacity-60 hidden sm:flex items-center gap-2" style="color: var(--text-secondary);">
+          <span>Scroll to zoom • Drag slider or press <kbd class="px-1.5 py-0.5 rounded app-well text-[10px] font-mono">←</kbd> <kbd class="px-1.5 py-0.5 rounded app-well text-[10px] font-mono">→</kbd></span>
+        </div>
+
+        <!-- Floating Zoom & Pan Pill -->
+        <div id="stageZoomBar" class="absolute bottom-3 right-4 z-40 flex items-center gap-0.5 p-1 rounded-xl glass-badge shadow-md text-xs select-none" role="group" aria-label="Canvas zoom controls">
+          <button id="btnZoomOut" type="button" class="w-6 h-6 rounded-lg flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer" title="Zoom out" aria-label="Zoom out">
+            <span class="material-symbols-outlined text-[15px]">remove</span>
+          </button>
+          <span id="labelStageZoom" class="px-1.5 font-mono text-[11px] min-w-[42px] text-center">100%</span>
+          <button id="btnZoomIn" type="button" class="w-6 h-6 rounded-lg flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer" title="Zoom in" aria-label="Zoom in">
+            <span class="material-symbols-outlined text-[15px]">add</span>
+          </button>
+          <button id="btnZoomReset" type="button" class="h-6 px-2 rounded-lg text-[10px] font-medium hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer" title="Reset zoom and pan" aria-label="Reset zoom to fit">Fit</button>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- RIGHT SIDEBAR: ASSET SUMMARY & EDIT HISTORY (320px / 8pt Grid)      -->
+    <!-- ------------------------------------------------------------------- -->
+    <aside class="w-full lg:w-80 glass-sidebar flex flex-col shrink-0 p-4 space-y-5 z-20 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto reveal-sidebar-right" aria-label="Image details and edit history">
+      
+      <!-- Panel Header -->
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[17px] text-blue-500" aria-hidden="true">photo_size_select_large</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-tertiary);">Image Details</span>
+        </div>
+      </div>
+
+      <!-- Clean Asset Summary Tiles -->
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div class="p-3 rounded-xl app-card">
+          <div class="text-[10px] uppercase tracking-wider font-medium" style="color: var(--text-tertiary);">Dimensions</div>
+          <div id="propDimensions" class="font-mono font-semibold text-sm mt-1" style="color: var(--text-primary);">720 × 520 px</div>
+        </div>
+        <div class="p-3 rounded-xl app-card">
+          <div class="text-[10px] uppercase tracking-wider font-medium" style="color: var(--text-tertiary);">Aspect Ratio</div>
+          <div id="propAspectRatio" class="font-semibold text-sm mt-1 truncate" style="color: var(--text-primary);">4:3 Standard</div>
+        </div>
+      </div>
+
+      <!-- Revision Timeline -->
+      <div class="flex-1 flex flex-col min-h-[220px] space-y-2.5 border-t pt-4" style="border-color: var(--border-subtle);">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold flex items-center gap-1.5" style="color: var(--text-primary);">
+            <span class="material-symbols-outlined text-[16px] text-blue-500" aria-hidden="true">history</span>
+            Edit History
+          </span>
+          <span id="historyDepthBadge" class="font-mono text-[10px] px-2 py-0.5 rounded-full app-well" style="color: var(--text-secondary);">0 / 15</span>
+        </div>
+
+        <div class="text-[11px] flex justify-between" style="color: var(--text-secondary);">
+          <span>Click any step to restore</span>
+          <span id="undoCountText">0 Versions</span>
+        </div>
+        <div id="undoStackFrames" class="flex-1 flex flex-col gap-1.5 overflow-y-auto p-1.5 app-well rounded-xl" role="list" aria-label="Session revision timeline">
+          <!-- Dynamic history rows populated by studio.js -->
+        </div>
+      </div>
+
+      <!-- Compact Pro Shortcuts Card -->
+      <div class="p-3 rounded-xl app-well space-y-2 text-[11px]" style="color: var(--text-secondary);">
+        <div class="font-semibold text-[10px] uppercase tracking-wider" style="color: var(--text-tertiary);">Quick Shortcuts</div>
+        <div class="flex items-center justify-between">
+          <span>Paste image</span>
+          <kbd class="px-1.5 py-0.5 rounded app-card font-mono text-[10px]" style="color: var(--text-primary);">Ctrl + V</kbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Undo / Redo</span>
+          <span class="flex items-center gap-1">
+            <kbd class="px-1.5 py-0.5 rounded app-card font-mono text-[10px]" style="color: var(--text-primary);">Ctrl + Z</kbd>
+            <kbd class="px-1.5 py-0.5 rounded app-card font-mono text-[10px]" style="color: var(--text-primary);">Y</kbd>
+          </span>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 5. INTERACTIVE 2x2 PASSPORT CROP REPOSITION MODAL                      -->
+  <!-- ======================================================================= -->
+  <div id="passportCropModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Adjust 2x2 Passport Crop">
+    <div class="w-full max-w-2xl rounded-2xl glass-popover overflow-hidden flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background-color: var(--accent-tint); color: var(--accent-primary);">
+            <span class="material-symbols-outlined text-[17px]">crop</span>
+          </div>
+          <div>
+            <h3 id="cropModalTitle" class="text-sm font-semibold" style="color: var(--text-primary);">Adjust 2×2 Passport Crop</h3>
+            <p class="text-[11px]" style="color: var(--text-secondary);">Drag the frame or adjust zoom to choose your exact crop area</p>
+          </div>
+        </div>
+        <button id="btnCloseCropModal" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10" aria-label="Close crop dialog">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <!-- Interactive Crop Stage -->
+      <div class="p-5 flex flex-col items-center justify-center app-well">
+        <div id="cropStageWrapper" class="relative inline-block overflow-hidden rounded-xl border select-none shadow-md" style="background-color: #F4F6F8; border-color: var(--border-medium); max-height: 55vh;">
+          <img id="cropPreviewImg" src="" alt="Uncropped cutout preview" class="block max-w-full max-h-[55vh] w-auto h-auto pointer-events-none select-none" draggable="false" />
+
+          <!-- Draggable 1:1 Square Crop Box -->
+          <div id="cropSelectionBox" class="absolute border-2 border-white cursor-move touch-none" style="box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); top: 0; left: 0; width: 100px; height: 100px;">
+            <!-- Rule of Thirds Grid -->
+            <div class="absolute inset-0 pointer-events-none grid grid-cols-3 grid-rows-3 opacity-35">
+              <div class="border-r border-b border-white/70"></div>
+              <div class="border-r border-b border-white/70"></div>
+              <div class="border-b border-white/70"></div>
+              <div class="border-r border-b border-white/70"></div>
+              <div class="border-r border-b border-white/70"></div>
+              <div class="border-b border-white/70"></div>
+              <div class="border-r border-white/70"></div>
+              <div class="border-r border-white/70"></div>
+              <div></div>
+            </div>
+            <!-- Subtle Biometric Head Oval Guide -->
+            <div class="absolute inset-[14%] rounded-full border border-dashed border-white/55 pointer-events-none"></div>
+            <!-- Corner Brackets -->
+            <span class="absolute -top-0.5 -left-0.5 w-3 h-3 border-t-2 border-l-2 border-blue-400 pointer-events-none"></span>
+            <span class="absolute -top-0.5 -right-0.5 w-3 h-3 border-t-2 border-r-2 border-blue-400 pointer-events-none"></span>
+            <span class="absolute -bottom-0.5 -left-0.5 w-3 h-3 border-b-2 border-l-2 border-blue-400 pointer-events-none"></span>
+            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 border-b-2 border-r-2 border-blue-400 pointer-events-none"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls & Footer -->
+      <div class="px-5 py-3.5 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-3 flex-1 max-w-xs">
+          <span class="text-xs font-medium shrink-0" style="color: var(--text-secondary);">Crop Size</span>
+          <input type="range" id="inputCropZoom" min="35" max="100" value="100" aria-label="Crop square size percentage" />
+          <span id="labelCropDims" class="font-mono text-[11px] shrink-0" style="color: var(--text-primary);">100%</span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2">
+          <button id="btnResetCropBox" type="button" class="h-8 px-3 rounded-lg btn-secondary text-xs">Reset Center</button>
+          <button id="btnCancelCrop" type="button" class="h-8 px-3 rounded-lg btn-secondary text-xs">Cancel</button>
+          <button id="btnApplyCrop" type="button" class="h-8 px-4 rounded-lg btn-primary text-xs flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">check</span>
+            <span id="btnApplyCropLabel">Apply 2×2 Crop</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 6. BATCH RESULTS GALLERY MODAL                                          -->
+  <!-- ======================================================================= -->
+  <div id="batchResultsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Batch Background Removal Results">
+    <div class="w-full max-w-4xl max-h-[88vh] rounded-2xl glass-popover overflow-hidden flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3 shrink-0" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background-color: var(--accent-tint); color: var(--accent-primary);">
+            <span class="material-symbols-outlined text-[18px]">collections</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold" style="color: var(--text-primary);">Batch Cutout Gallery</h3>
+            <p id="batchCountBadge" class="text-[11px]" style="color: var(--text-secondary);">0 images processed</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Batch Export Format Toggle -->
+          <div class="flex items-center app-well p-0.5 rounded-lg text-[11px]" role="group" aria-label="Batch download format">
+            <button type="button" class="batch-fmt-btn app-segmented-btn active" data-batch-fmt="PNG">PNG</button>
+            <button type="button" class="batch-fmt-btn app-segmented-btn" data-batch-fmt="WEBP">WebP</button>
+            <button type="button" class="batch-fmt-btn app-segmented-btn" data-batch-fmt="JPG">JPG</button>
+            <button type="button" class="batch-fmt-btn app-segmented-btn" data-batch-fmt="PDF">PDF</button>
+          </div>
+
+          <!-- Preview Surface Toggle -->
+          <div class="flex items-center app-well p-0.5 rounded-lg text-[11px]" role="group" aria-label="Batch preview background">
+            <button type="button" class="batch-bg-btn app-segmented-btn active" data-batch-bg="alpha">Alpha</button>
+            <button type="button" class="batch-bg-btn app-segmented-btn" data-batch-bg="white">White</button>
+            <button type="button" class="batch-bg-btn app-segmented-btn" data-batch-bg="dark">Dark</button>
+          </div>
+
+          <button id="btnCloseBatchModal" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10" aria-label="Close batch results gallery">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Results Grid -->
+      <div class="flex-1 overflow-y-auto p-5 app-well">
+        <div id="batchResultsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Cards populated dynamically by studio.js -->
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t flex flex-wrap items-center justify-between gap-3 shrink-0" style="border-color: var(--border-subtle);">
+        <span class="text-[11px]" style="color: var(--text-secondary);">Download individual cutouts or export everything in one ZIP archive.</span>
+        <div class="flex items-center gap-2">
+          <button id="btnBatchFooterClose" type="button" class="h-8 px-3 rounded-lg btn-secondary text-xs">Close</button>
+          <button id="btnBatchDownloadZip" type="button" class="h-8 px-4 rounded-lg btn-primary text-xs flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">folder_zip</span>
+            <span id="btnBatchDownloadLabel">Download All ZIP (PNG)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 7. INTERACTIVE TOUCH-UP BRUSH MODAL (ERASE / RESTORE)                   -->
+  <!-- ======================================================================= -->
+  <div id="touchUpModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Touch-Up Cutout Brush">
+    <div class="w-full max-w-4xl max-h-[92vh] rounded-2xl glass-popover overflow-hidden flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3 shrink-0" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background-color: var(--accent-tint); color: var(--accent-primary);">
+            <span class="material-symbols-outlined text-[18px]">brush</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold" style="color: var(--text-primary);">Touch-Up Brush</h3>
+            <p class="text-[11px]" style="color: var(--text-secondary);">Paint to erase stray background specks or restore missed subject edges</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Mode: Erase / Restore -->
+          <div class="flex items-center app-well p-0.5 rounded-lg text-[11px]" role="group" aria-label="Brush paint mode">
+            <button type="button" id="btnBrushErase" class="app-segmented-btn active flex items-center gap-1 cursor-pointer">
+              <span class="material-symbols-outlined text-[14px] text-rose-500">ink_eraser</span>
+              <span>Erase</span>
+            </button>
+            <button type="button" id="btnBrushRestore" class="app-segmented-btn flex items-center gap-1 cursor-pointer">
+              <span class="material-symbols-outlined text-[14px] text-emerald-500">healing</span>
+              <span>Restore</span>
+            </button>
+          </div>
+
+          <!-- Preview Backdrop Toggle -->
+          <div class="flex items-center app-well p-0.5 rounded-lg text-[11px]" role="group" aria-label="Brush preview background">
+            <button type="button" class="brush-bg-btn app-segmented-btn active" data-brush-bg="alpha">Alpha</button>
+            <button type="button" class="brush-bg-btn app-segmented-btn" data-brush-bg="white">White</button>
+            <button type="button" class="brush-bg-btn app-segmented-btn" data-brush-bg="dark">Dark</button>
+          </div>
+
+          <button id="btnCloseBrushModal" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10" aria-label="Close touch-up dialog">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas Paint Stage -->
+      <div class="flex-1 overflow-auto p-5 app-well flex items-center justify-center min-h-[340px]">
+        <div id="brushCanvasStage" class="relative inline-block overflow-hidden rounded-xl border shadow-md bg-checkerboard select-none cursor-crosshair touch-none" style="border-color: var(--border-medium);">
+          <canvas id="brushDisplayCanvas" class="block max-w-full max-h-[58vh] w-auto h-auto"></canvas>
+          <div id="brushCursorRing" class="hidden pointer-events-none absolute z-30 rounded-full border-2 border-blue-500 shadow-[0_0_0_1px_rgba(255,255,255,0.85)] -translate-x-1/2 -translate-y-1/2"></div>
+        </div>
+      </div>
+
+      <!-- Brush Controls & Footer -->
+      <div class="px-5 py-3.5 border-t flex flex-wrap items-center justify-between gap-3 shrink-0" style="border-color: var(--border-subtle);">
+        <div class="flex flex-wrap items-center gap-4 flex-1">
+          <div class="flex items-center gap-2.5 min-w-[170px] max-w-[230px] flex-1">
+            <span class="text-xs font-medium shrink-0" style="color: var(--text-secondary);">Brush Size</span>
+            <input type="range" id="inputBrushSize" min="6" max="80" value="28" aria-label="Touch-up brush size" />
+            <span id="labelBrushSize" class="font-mono text-[11px] shrink-0" style="color: var(--text-primary);">28px</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <span style="color: var(--text-secondary);">Zoom</span>
+            <div class="flex items-center app-well p-0.5 rounded-lg">
+              <button type="button" class="brush-zoom-btn app-segmented-btn active" data-brush-zoom="1">1× </button>
+              <button type="button" class="brush-zoom-btn app-segmented-btn" data-brush-zoom="1.75">1.75×</button>
+              <button type="button" class="brush-zoom-btn app-segmented-btn" data-brush-zoom="2.5">2.5×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnBrushUndo" type="button" class="h-8 px-3 rounded-lg btn-secondary text-xs flex items-center gap-1 disabled:opacity-40" disabled>
+            <span class="material-symbols-outlined text-[15px]">undo</span>
+            <span>Undo Stroke</span>
+          </button>
+          <button id="btnBrushCancel" type="button" class="h-8 px-3 rounded-lg btn-secondary text-xs">Cancel</button>
+          <button id="btnBrushApply" type="button" class="h-8 px-4 rounded-lg btn-primary text-xs flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">check</span>
+            <span>Apply Touch-Up</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- External Application Logic -->
+  <script src="/static/js/studio.js"></script>
+</body>
+</html>

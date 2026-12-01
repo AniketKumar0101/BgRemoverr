@@ -1,0 +1,20 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments & secrets
+.venv/
+venv/
+.env
+.env.*
+
+# Local ONNX model weights & SQLite telemetry DB
+.models/
+studio_telemetry.db
+studio_telemetry.db-*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

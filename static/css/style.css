@@ -1,0 +1,562 @@
+/* ==========================================================================
+   BGClear Studio - Pro Vision Suite
+   Apple Human Interface Design System
+   8pt Grid • Apple System Fonts • Glassmorphism • Natural Motion
+   Flexible Color Scheme (Default: Crisp Warm-Gray Light Mode | Dark Mode)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS (LIGHT MODE DEFAULT & DARK MODE OVERRIDES)
+   -------------------------------------------------------------------------- */
+:root, [data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces & Canvas (Crisp Warm-Gray Palette) */
+  --bg-app: #f5f5f7;                 /* Apple signature warm neutral canvas */
+  --bg-viewport: #ebebee;            /* Stage viewport canvas */
+  --bg-surface: rgba(255, 255, 255, 0.78); /* Translucent glass surface */
+  --bg-surface-solid: #ffffff;
+  --bg-card: #ffffff;                /* Elevated card */
+  --bg-card-hover: #f9f9fb;
+  --bg-well: #f0f0f3;                /* Inset well / segmented background */
+  --bg-well-hover: #e6e6ec;
+  --bg-input: #ffffff;
+
+  /* Hairline Translucent Borders */
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-medium: rgba(0, 0, 0, 0.14);
+  --border-focus: #0071e3;
+  --border-card: rgba(0, 0, 0, 0.06);
+
+  /* High-Contrast Apple Typography (WCAG AAA) */
+  --text-primary: #1d1d1f;           /* Apple deep graphite */
+  --text-secondary: #6e6e73;         /* Apple neutral gray */
+  --text-tertiary: #86868b;          /* Light caption / timestamp */
+  --text-inverse: #ffffff;
+
+  /* Apple System Accents */
+  --accent-primary: #0071e3;         /* Apple system blue */
+  --accent-primary-hover: #0077ed;
+  --accent-primary-active: #005bb5;
+  --accent-tint: rgba(0, 113, 227, 0.08);
+  --accent-tint-hover: rgba(0, 113, 227, 0.14);
+  --accent-success: #34c759;         /* Apple iOS green */
+  --accent-success-tint: rgba(52, 199, 89, 0.12);
+  --accent-purple: #af52de;
+  --accent-purple-tint: rgba(175, 82, 222, 0.12);
+
+  /* Ambient Diffuse Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.02);
+  --shadow-elevated: 0 8px 30px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-drawer: 0 -8px 32px rgba(0, 0, 0, 0.08);
+  --shadow-slider-knob: 0 2px 10px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+
+  /* Checkerboard Colors */
+  --checker-1: #ffffff;
+  --checker-2: #e5e5ea;
+
+  /* Glass Badge */
+  --glass-badge-bg: rgba(255, 255, 255, 0.82);
+  --glass-badge-border: rgba(0, 0, 0, 0.08);
+  --glass-badge-text: #1d1d1f;
+
+  /* Scrollbars */
+  --scrollbar-thumb: rgba(0, 0, 0, 0.2);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.35);
+
+  /* Animation Easing Curves */
+  --ease-ios: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-ios-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces & Canvas */
+  --bg-app: #090a0d;
+  --bg-viewport: #0c0e12;
+  --bg-surface: rgba(17, 19, 24, 0.82);
+  --bg-surface-solid: #111318;
+  --bg-card: #171920;
+  --bg-card-hover: #1e212b;
+  --bg-well: #15171e;
+  --bg-well-hover: #1e212b;
+  --bg-input: #171920;
+
+  /* Hairline Translucent Borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-medium: rgba(255, 255, 255, 0.16);
+  --border-focus: #0a84ff;
+  --border-card: rgba(255, 255, 255, 0.06);
+
+  /* High-Contrast Apple Typography (WCAG AAA) */
+  --text-primary: #f5f5f7;
+  --text-secondary: #9ea0a8;
+  --text-tertiary: #656770;
+  --text-inverse: #090a0d;
+
+  /* Apple System Accents */
+  --accent-primary: #0071e3;
+  --accent-primary-hover: #0a84ff;
+  --accent-primary-active: #005bb5;
+  --accent-tint: rgba(0, 113, 227, 0.14);
+  --accent-tint-hover: rgba(0, 113, 227, 0.22);
+  --accent-success: #30d158;
+  --accent-success-tint: rgba(48, 209, 88, 0.15);
+  --accent-purple: #bf5af2;
+  --accent-purple-tint: rgba(191, 90, 242, 0.15);
+
+  /* Ambient Diffuse Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.65);
+  --shadow-drawer: 0 -8px 32px rgba(0, 0, 0, 0.7);
+  --shadow-slider-knob: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.2);
+
+  /* Checkerboard Colors */
+  --checker-1: #16181f;
+  --checker-2: #20222a;
+
+  /* Glass Badge */
+  --glass-badge-bg: rgba(0, 0, 0, 0.6);
+  --glass-badge-border: rgba(255, 255, 255, 0.12);
+  --glass-badge-text: #ffffff;
+
+  /* Scrollbars */
+  --scrollbar-thumb: rgba(255, 255, 255, 0.2);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   2. GLOBAL RESET & APPLE SYSTEM TYPOGRAPHY
+   -------------------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 100vh;
+  scroll-behavior: smooth;
+  letter-spacing: -0.011em;
+  transition: background-color 0.25s var(--ease-ios), color 0.25s var(--ease-ios);
+}
+
+/* Code and Monospace Elements */
+code, pre, .font-mono {
+  font-family: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace !important;
+  letter-spacing: -0.02em;
+}
+
+/* Focus Ring Accessibility (WCAG AA compliant) */
+:focus-visible {
+  outline: 2px solid var(--border-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Minimalist Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background 0.15s ease;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+/* --------------------------------------------------------------------------
+   3. STAGGERED REVEAL ANIMATIONS (ABOVE-THE-FOLD NATURAL MOTION)
+   -------------------------------------------------------------------------- */
+@keyframes iosReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-header {
+  animation: iosReveal 0.35s var(--ease-ios) both;
+  animation-delay: 0.04s;
+}
+
+.reveal-sidebar-left {
+  animation: iosReveal 0.4s var(--ease-ios) both;
+  animation-delay: 0.08s;
+}
+
+.reveal-viewport {
+  animation: iosReveal 0.45s var(--ease-ios) both;
+  animation-delay: 0.12s;
+}
+
+.reveal-sidebar-right {
+  animation: iosReveal 0.5s var(--ease-ios) both;
+  animation-delay: 0.16s;
+}
+
+/* --------------------------------------------------------------------------
+   4. GLASSMORPHIC COMPONENT SURFACES
+   -------------------------------------------------------------------------- */
+.glass-header {
+  background-color: var(--bg-surface);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 0.25s var(--ease-ios), border-color 0.25s var(--ease-ios);
+}
+
+.glass-sidebar {
+  background-color: var(--bg-surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: var(--border-subtle);
+  transition: background-color 0.25s var(--ease-ios), border-color 0.25s var(--ease-ios);
+}
+
+.glass-badge {
+  background: var(--glass-badge-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-badge-border);
+  color: var(--glass-badge-text);
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.25s var(--ease-ios), color 0.25s var(--ease-ios);
+}
+
+.app-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  border-radius: 12px;
+  transition: all 0.2s var(--ease-ios);
+}
+
+.app-well {
+  background-color: var(--bg-well);
+  border: 1px solid var(--border-card);
+  border-radius: 8px;
+  transition: background-color 0.2s var(--ease-ios);
+}
+
+/* --------------------------------------------------------------------------
+   5. SPLIT-SCREEN COMPARISON STAGE & CHECKERBOARD
+   -------------------------------------------------------------------------- */
+.bg-checkerboard {
+  background-color: var(--checker-1);
+  background-image: 
+    linear-gradient(45deg, var(--checker-2) 25%, transparent 25%), 
+    linear-gradient(-45deg, var(--checker-2) 25%, transparent 25%), 
+    linear-gradient(45deg, transparent 75%, var(--checker-2) 75%), 
+    linear-gradient(-45deg, transparent 75%, var(--checker-2) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+  transition: background-color 0.25s var(--ease-ios);
+}
+
+.studio-stage-surface {
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(0, 113, 227, 0.07), transparent 62%),
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.025), transparent 72%);
+}
+
+[data-theme="dark"] .studio-stage-surface {
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(10, 132, 255, 0.14), transparent 58%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.025), transparent 72%);
+}
+
+#splitStageWrapper {
+  box-shadow: var(--shadow-elevated), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+  transition: box-shadow 0.25s var(--ease-ios);
+}
+
+/* Hairline Divider & Slider Knob */
+#sliderDivider {
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.25);
+  cursor: ew-resize;
+}
+
+#sliderKnob {
+  background-color: var(--bg-surface-solid);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-slider-knob);
+  transition: transform 0.18s var(--ease-ios), box-shadow 0.18s var(--ease-ios);
+}
+#sliderKnob:hover {
+  transform: scale(1.1);
+}
+#sliderKnob:active {
+  transform: scale(0.94);
+}
+
+/* --------------------------------------------------------------------------
+   6. INTERACTIVE CONTROLS & RANGE SLIDERS
+   -------------------------------------------------------------------------- */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--bg-control, rgba(0, 0, 0, 0.1));
+  border-radius: 9999px;
+  outline: none;
+  transition: background 0.15s ease;
+}
+input[type="range"]:hover {
+  background: var(--border-medium);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-ios), box-shadow 0.15s var(--ease-ios);
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.16);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--accent-primary);
+}
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(1.28);
+}
+
+/* --------------------------------------------------------------------------
+   7. EDIT HISTORY CARDS & TIMELINE (INTERACTIVE)
+   -------------------------------------------------------------------------- */
+.stack-frame-card {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-secondary);
+  transition: all 0.18s var(--ease-ios);
+  cursor: pointer;
+  user-select: none;
+}
+.stack-frame-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-medium);
+  color: var(--text-primary);
+  transform: translateX(2px);
+}
+.stack-frame-card.top {
+  border-color: var(--accent-primary);
+  background: var(--accent-tint);
+  color: var(--text-primary);
+  box-shadow: 0 1px 6px rgba(0, 113, 227, 0.15);
+}
+.stack-frame-card.redo-item {
+  opacity: 0.55;
+  border-style: dashed;
+}
+.stack-frame-card.redo-item:hover {
+  opacity: 0.95;
+}
+
+/* Output Mode Cards */
+.output-mode-option:hover {
+  border-color: var(--border-medium);
+  transform: translateY(-1px);
+}
+
+/* Primary Hero CTA (Remove Background) */
+.btn-primary-hero {
+  background: linear-gradient(135deg, #2563eb 0%, #0071e3 55%, #0284c7 100%);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.18s var(--ease-ios), box-shadow 0.2s var(--ease-ios), filter 0.2s var(--ease-ios);
+}
+.btn-primary-hero:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 20px rgba(0, 113, 227, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+.btn-primary-hero:active {
+  transform: scale(0.985);
+}
+
+/* --------------------------------------------------------------------------
+   9. SEGMENTED CONTROLS & BACKDROP PICKER BUTTONS
+   -------------------------------------------------------------------------- */
+.app-segmented-btn {
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all 0.18s var(--ease-ios);
+}
+.app-segmented-btn:hover {
+  color: var(--text-primary);
+}
+.app-segmented-btn.active {
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--border-subtle);
+}
+
+.btn-backdrop {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all 0.18s var(--ease-ios);
+}
+.btn-backdrop:hover {
+  color: var(--text-primary);
+}
+.btn-backdrop.active {
+  background: var(--bg-surface-solid) !important;
+  color: var(--text-primary) !important;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--border-subtle);
+}
+
+/* Glassmorphic Custom Backdrop Popover */
+.glass-popover {
+  background-color: var(--bg-surface-solid);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid var(--border-medium);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+  animation: popoverFadeIn 0.18s var(--ease-ios) both;
+}
+
+@keyframes popoverFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Backdrop Mode Tabs */
+.backdrop-tab {
+  color: var(--text-secondary);
+  transition: all 0.18s var(--ease-ios);
+  cursor: pointer;
+}
+.backdrop-tab:hover {
+  color: var(--text-primary);
+}
+.backdrop-tab.active {
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--border-subtle);
+}
+
+/* Preset Buttons */
+.color-preset-btn {
+  transition: transform 0.15s var(--ease-ios), box-shadow 0.15s var(--ease-ios);
+  cursor: pointer;
+}
+.color-preset-btn:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+.color-preset-btn.active {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+}
+
+.gradient-preset-btn {
+  transition: transform 0.15s var(--ease-ios), box-shadow 0.15s var(--ease-ios);
+  cursor: pointer;
+}
+.gradient-preset-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.gradient-preset-btn.active {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+}
+
+.scenery-btn {
+  transition: transform 0.15s var(--ease-ios), border-color 0.15s var(--ease-ios);
+  border-color: var(--border-subtle);
+}
+.scenery-btn:hover {
+  border-color: var(--border-medium);
+  transform: translateY(-1px);
+}
+.scenery-btn.active {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+  border-color: var(--accent-primary);
+}
+
+/* Primary Action Buttons */
+.btn-primary {
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 113, 227, 0.2), 0 2px 8px rgba(0, 113, 227, 0.25);
+  transition: all 0.2s var(--ease-ios);
+}
+.btn-primary:hover {
+  background-color: var(--accent-primary-hover);
+  box-shadow: 0 2px 6px rgba(0, 113, 227, 0.3), 0 4px 12px rgba(0, 113, 227, 0.3);
+  transform: translateY(-0.5px);
+}
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* Secondary Action Buttons */
+.btn-secondary {
+  background-color: var(--bg-well);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-weight: 500;
+  border-radius: 8px;
+  transition: all 0.2s var(--ease-ios);
+}
+.btn-secondary:hover {
+  background-color: var(--bg-well-hover);
+  border-color: var(--border-medium);
+}
+.btn-secondary:active {
+  transform: scale(0.98);
+}
